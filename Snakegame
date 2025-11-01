@@ -1,0 +1,70 @@
+import pygame
+import random
+
+# 🟢 Setup
+pygame.init()
+WIDTH, HEIGHT = 600, 400
+WIN = pygame.display.set_mode((WIDTH, HEIGHT))
+pygame.display.set_caption("Snake mit W A S D")
+
+# ⬛ Farben
+WHITE = (255, 255, 255)
+GREEN = (0, 255, 0)
+RED = (255, 0, 0)
+BLACK = (0, 0, 0)
+
+# ⏱️ FPS
+FPS = 10
+CELL_SIZE = 20
+
+# 🐍 Snake starten
+snake = [(WIDTH//2, HEIGHT//2)]
+dx, dy = 0, 0
+food = (random.randrange(0, WIDTH, CELL_SIZE), random.randrange(0, HEIGHT, CELL_SIZE))
+
+def draw_window():
+    WIN.fill(BLACK)
+    for x, y in snake:
+        pygame.draw.rect(WIN, GREEN, (x, y, CELL_SIZE, CELL_SIZE))
+    pygame.draw.rect(WIN, RED, (food[0], food[1], CELL_SIZE, CELL_SIZE))
+    pygame.display.update()
+
+run = True
+clock = pygame.time.Clock()
+
+while run:
+    clock.tick(FPS)
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            run = False
+        # ⬆️⬇️⬅️➡️ via W A S D
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_w:
+                dx, dy = 0, -CELL_SIZE
+            elif event.key == pygame.K_s:
+                dx, dy = 0, CELL_SIZE
+            elif event.key == pygame.K_a:
+                dx, dy = -CELL_SIZE, 0
+            elif event.key == pygame.K_d:
+                dx, dy = CELL_SIZE, 0
+
+    # 🐍 Snake bewegen
+    if dx != 0 or dy != 0:
+        new_head = (snake[0][0] + dx, snake[0][1] + dy)
+        snake.insert(0, new_head)
+        # Essen essen
+        if new_head == food:
+            food = (random.randrange(0, WIDTH, CELL_SIZE), random.randrange(0, HEIGHT, CELL_SIZE))
+        else:
+            snake.pop()
+    
+    # Game Over check
+    if (snake[0][0] < 0 or snake[0][0] >= WIDTH or
+        snake[0][1] < 0 or snake[0][1] >= HEIGHT or
+        snake[0] in snake[1:]):
+        print("Game Over! 😵")
+        run = False
+
+    draw_window()
+
+pygame.quit()
